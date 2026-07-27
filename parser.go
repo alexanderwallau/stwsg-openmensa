@@ -311,8 +311,13 @@ func parsePrice(s string) int {
 
 // parsePriceTriple parses a string of the form "€ X,XX / Y,YY / Z,ZZ"
 // (with possible non-breaking spaces) into student/staff/guest prices in cents.
+// Food Court / Bistro list a single price with no "/"; that price applies to all roles.
 func parsePriceTriple(s string) (student, staff, guest int) {
 	parts := strings.SplitN(s, "/", 3)
+	if len(parts) == 1 {
+		p := parsePrice(parts[0])
+		return p, p, p
+	}
 	if len(parts) >= 1 {
 		student = parsePrice(parts[0])
 	}
@@ -344,7 +349,8 @@ func (p *mensaParser) data(raw string) {
 			p.currMeal.Title += s
 		}
 	case mPrice:
-		if p.currMeal != nil && strings.Contains(s, "/") {
+		// Comma = German decimal separator; matches both "2,30 / 3,90 / 4,30" and single "7,30".
+		if p.currMeal != nil && strings.Contains(s, ",") {
 			stu, sta, gue := parsePriceTriple(s)
 			p.currMeal.StudentPrice = stu
 			p.currMeal.StaffPrice = sta
