@@ -7,11 +7,15 @@ RUN go build -o stwsg-openmensa .
 
 FROM alpine:3.19
 
-RUN adduser -D -u 1000 app
+RUN adduser -D -u 1000 app \
+    && mkdir -p /var/lib/stwsg-openmensa \
+    && chown app:app /var/lib/stwsg-openmensa
 USER app
 
 COPY --from=builder /app/stwsg-openmensa /usr/local/bin/stwsg-openmensa
 
 EXPOSE 8080
 
-ENTRYPOINT ["stwsg-openmensa", "-listen", "0.0.0.0"]
+VOLUME ["/var/lib/stwsg-openmensa"]
+
+ENTRYPOINT ["stwsg-openmensa", "-listen", "0.0.0.0", "-cache-dir", "/var/lib/stwsg-openmensa"]
